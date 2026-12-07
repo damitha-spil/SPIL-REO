@@ -19,11 +19,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AddRepo } from "@/components/app/add-repo";
-import { DiffView } from "@/components/app/diff-view";
-import { ProofPanel } from "@/components/app/proof-panel";
-import { ReportViews } from "@/components/app/report-view";
+import { DiffView } from "@/components/app/prs/diff-view";
+import { ProofPanel } from "@/components/app/qa/proof-panel";
+import { ReportViews } from "@/components/app/qa/report-view";
 import { EmptyState, Page, PageHeader, TableSkeleton } from "@/components/app/page";
-import { PullList, SourceErrors } from "@/components/app/pull-list";
+import { PullList, SourceErrors } from "@/components/app/prs/pull-list";
 import { apiDelete, apiGet, apiPost, streamNdjson } from "@/lib/api";
 import { useDiffPrefs } from "@/lib/diff-prefs";
 import { ago, type PullsReply } from "@/lib/pulls";
@@ -371,14 +371,14 @@ function Detail({
             <Badge variant="outline" className="font-mono">{targetLibBranch}</Badge>
             {activeLibSnap ? (
               <span className="text-muted-foreground">
-                Indexed ({activeLibSnap.fileCount} files · {activeLibSnap.symbolCount} symbols · {activeLibSnap.docCount} docs)
+                Indexed ({activeLibSnap.fileCount} files Â· {activeLibSnap.symbolCount} symbols Â· {activeLibSnap.docCount} docs)
               </span>
             ) : (
               <span className="text-muted-foreground">Not scanned for this branch yet</span>
             )}
             {switchedFrom && (
               <Badge variant="secondary" className="text-[11px]">
-                Switched from {switchedFrom} → {targetLibBranch}
+                Switched from {switchedFrom} â†’ {targetLibBranch}
               </Badge>
             )}
           </div>
@@ -443,7 +443,7 @@ function Detail({
                   <code className="text-muted-foreground font-mono text-xs">{c.sha.slice(0, 8)}</code>
                   <span className="min-w-0 flex-1 text-sm break-words">{c.subject}</span>
                   <span className="text-muted-foreground text-xs">
-                    {c.author} · {ago(c.date)}
+                    {c.author} Â· {ago(c.date)}
                   </span>
                 </li>
               ))}
@@ -533,7 +533,7 @@ export function ReposView({
                   <Status repo={r} />
                   {r.lastCommit && (
                     <span className="text-muted-foreground truncate text-xs">
-                      {r.lastCommit.sha.slice(0, 8)} {r.lastCommit.subject} · {ago(r.lastCommit.date)}
+                      {r.lastCommit.sha.slice(0, 8)} {r.lastCommit.subject} Â· {ago(r.lastCommit.date)}
                     </span>
                   )}
                   {r.error && <span className="text-destructive text-xs break-words">{r.error}</span>}

@@ -1,4 +1,4 @@
-import * as React from "react";
+﻿import * as React from "react";
 import {
   Activity,
   AlertTriangle,
@@ -32,466 +32,36 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { apiDelete, apiGet, apiPost } from "@/lib/api";
-import { ago } from "@/lib/pulls";
 import { cn } from "@/lib/utils";
-
-type RsiLevel = "L1" | "L2";
-type RsiOutcomeKind = "accepted" | "false_positive" | "rejected" | "missed_bug" | "reverted";
-type RsiBenchmarkSplit = "dev" | "holdout";
-type RsiBenchmarkLabel = "real_bug" | "false_alarm" | "clean_change";
-type RsiMemoryOutcome = "worked" | "failed" | "rolled_back";
-type RsiTab = "proposals" | "outcomes" | "benchmark" | "drift";
-
-interface ExperimentMetricSet {
-  precision?: number | null;
-  recall?: number | null;
-  f1?: number | null;
-  falsePositives?: number | null;
-  fp?: number | null;
-  truePositives?: number | null;
-  falseNegatives?: number | null;
-  totalCases?: number | null;
-}
-
-interface RsiExperiment {
-  id: string;
-  proposalId?: string;
-  proposalTitle?: string;
-  target?: string;
-  level?: RsiLevel;
-  split?: string;
-  createdAt?: string;
-  before?: ExperimentMetricSet;
-  after?: ExperimentMetricSet;
-  baseline?: ExperimentMetricSet;
-  candidate?: ExperimentMetricSet;
-  beforePrecision?: number | null;
-  afterPrecision?: number | null;
-  beforeRecall?: number | null;
-  afterRecall?: number | null;
-  beforeF1?: number | null;
-  afterF1?: number | null;
-  beforeFalsePositives?: number | null;
-  afterFalsePositives?: number | null;
-  safetyPass?: boolean;
-  safetyPassed?: boolean;
-  safetyNotes?: string;
-  promotionEligible?: boolean;
-  eligible?: boolean;
-  verdict?: string;
-  reason?: string;
-}
-
-interface RsiProposal {
-  id: string;
-  level: RsiLevel | string;
-  target: string;
-  title: string;
-  diagnosis: string;
-  prediction: string;
-  candidateContent?: string;
-  diffPreview?: string;
-  diff?: string;
-  status: string;
-  experimentId?: string;
-  experiment?: RsiExperiment | null;
-  latestExperiment?: RsiExperiment | null;
-  createdAt?: string;
-  decidedAt?: string;
-  decisionReason?: string;
-  sourceCluster?: {
-    sourceEngine?: string;
-    ruleId?: string;
-    count?: number;
-  };
-}
-
-interface RsiFailureCluster {
-  id?: string;
-  sourceEngine: string;
-  ruleId: string;
-  count: number;
-  sampleTitle?: string;
-  lastSeenAt?: string;
-}
-
-interface RsiOutcome {
-  id: string;
-  outcome: RsiOutcomeKind | string;
-  sourceEngine?: string;
-  ruleId?: string;
-  repoId?: string;
-  file?: string;
-  line?: number | null;
-  title?: string;
-  snippet?: string;
-  codeSnippet?: string;
-  message?: string;
-  notes?: string;
-  reason?: string;
-  createdAt?: string;
-}
-
-interface RsiBenchmarkCase {
-  id: string;
-  split: RsiBenchmarkSplit | string;
-  label: RsiBenchmarkLabel | string;
-  repoId?: string;
-  file?: string;
-  ruleId?: string;
-  title: string;
-  snippet?: string;
-  notes?: string;
-  createdAt?: string;
-}
-
-interface RsiHoldoutStats {
-  count?: number;
-  total?: number;
-  sealed?: boolean;
-  byLabel?: Record<string, number>;
-  real_bug?: number;
-  false_alarm?: number;
-  clean_change?: number;
-}
-
-interface RsiVersion {
-  id?: string;
-  versionId?: string;
-  level?: RsiLevel | string;
-  target: string;
-  version?: string | number;
-  proposalId?: string;
-  title?: string;
-  previousVersionId?: string | null;
-  active?: boolean;
-  status?: string;
-  promotedAt?: string;
-  createdAt?: string;
-}
-
-interface RsiDriftAlert {
-  id: string;
-  versionId: string;
-  target?: string;
-  level?: RsiLevel | string;
-  severity?: string;
-  message?: string;
-  reason?: string;
-  baselineFpRate?: number | null;
-  currentFpRate?: number | null;
-  resolved?: boolean;
-  status?: string;
-  detectedAt?: string;
-  createdAt?: string;
-}
-
-interface RsiMemoryEntry {
-  id: string;
-  outcome: RsiMemoryOutcome | string;
-  status?: string;
-  level?: RsiLevel | string;
-  target?: string;
-  title?: string;
-  summary?: string;
-  lesson?: string;
-  reason?: string;
-  proposalId?: string;
-  versionId?: string;
-  createdAt?: string;
-}
-
-interface RsiSummaryMetrics {
-  totalOutcomes?: number;
-  falsePositiveRate?: number;
-  falsePositiveRatePct?: number;
-  falsePositives?: number;
-  devBenchmarkCount?: number;
-  holdoutBenchmarkCount?: number;
-  pendingProposals?: number;
-  driftAlertCount?: number;
-}
-
-interface RsiSummaryPayload {
-  metrics?: RsiSummaryMetrics;
-  stats?: RsiSummaryMetrics;
-  totalOutcomes?: number;
-  falsePositiveRate?: number;
-  falsePositiveRatePct?: number;
-  pendingProposals?: number;
-  driftAlertCount?: number;
-  proposals?: RsiProposal[];
-  outcomes?: RsiOutcome[];
-  failureClusters?: RsiFailureCluster[];
-  clusters?: RsiFailureCluster[];
-  devBenchmark?: RsiBenchmarkCase[];
-  devCases?: RsiBenchmarkCase[];
-  benchmarkCases?: RsiBenchmarkCase[];
-  benchmarks?: RsiBenchmarkCase[];
-  holdoutStats?: RsiHoldoutStats;
-  holdoutSummary?: RsiHoldoutStats;
-  holdoutCount?: number;
-  experiments?: RsiExperiment[];
-  activeVersions?: RsiVersion[];
-  versions?: RsiVersion[];
-  driftAlerts?: RsiDriftAlert[];
-  alerts?: RsiDriftAlert[];
-  memory?: RsiMemoryEntry[];
-  memories?: RsiMemoryEntry[];
-  rsiMemory?: RsiMemoryEntry[];
-}
-
-const SAFETY_NOTICE = "L1 Knowledge & L2 Behaviour only · Human approval required · Masking & gates immutable";
-
-const OUTCOME_FILTERS: readonly (readonly [string, string])[] = [
-  ["all", "All outcomes"],
-  ["accepted", "Accepted"],
-  ["false_positive", "False positive"],
-  ["rejected", "Rejected"],
-  ["missed_bug", "Missed bug"],
-  ["reverted", "Reverted"],
-];
-
-const MEMORY_FILTERS: readonly (readonly [string, string])[] = [
-  ["all", "All memory"],
-  ["worked", "Worked"],
-  ["failed", "Failed"],
-  ["rolled_back", "Rolled back"],
-];
-
-function safeAgo(iso?: string): string {
-  return iso ? ago(iso) : "unknown";
-}
-
-function formatScorePct(value: number | null | undefined): string {
-  if (typeof value !== "number" || Number.isNaN(value)) return "—";
-  const pct = value <= 1 && value >= 0 ? value * 100 : value;
-  return `${pct.toFixed(1)}%`;
-}
-
-function formatFpRatePct(
-  explicitPct: number | undefined,
-  rawRate: number | undefined,
-  outcomes: RsiOutcome[],
-  totalOutcomes: number,
-): string {
-  if (typeof explicitPct === "number" && !Number.isNaN(explicitPct)) {
-    return `${explicitPct.toFixed(1)}%`;
-  }
-  if (typeof rawRate === "number" && !Number.isNaN(rawRate)) {
-    if (rawRate === 0) return "0.0%";
-    const pct = rawRate <= 1 && rawRate > 0 ? rawRate * 100 : rawRate;
-    return `${pct.toFixed(1)}%`;
-  }
-  if (totalOutcomes > 0 && outcomes.length > 0) {
-    const fpCount = outcomes.filter((o) => o.outcome === "false_positive").length;
-    return `${((fpCount / outcomes.length) * 100).toFixed(1)}%`;
-  }
-  return "0.0%";
-}
-
-function formatCount(value: number | null | undefined): string {
-  return typeof value === "number" && !Number.isNaN(value) ? String(value) : "—";
-}
-
-function proposalStatusMeta(status: string): {
-  label: string;
-  variant: "default" | "secondary" | "destructive" | "outline";
-} {
-  switch (status) {
-    case "approved":
-    case "promoted":
-      return { label: status, variant: "default" };
-    case "rejected":
-    case "rolled_back":
-      return { label: status.replace("_", " "), variant: "destructive" };
-    case "evaluated":
-      return { label: "evaluated", variant: "secondary" };
-    default:
-      return { label: status || "pending", variant: "outline" };
-  }
-}
-
-function outcomeMeta(outcome: string): {
-  label: string;
-  variant: "default" | "secondary" | "destructive" | "outline";
-  Icon: React.ComponentType<{ className?: string }>;
-} {
-  switch (outcome) {
-    case "accepted":
-      return { label: "accepted", variant: "default", Icon: CheckCircle2 };
-    case "false_positive":
-      return { label: "false positive", variant: "destructive", Icon: AlertTriangle };
-    case "missed_bug":
-      return { label: "missed bug", variant: "destructive", Icon: Bug };
-    case "reverted":
-      return { label: "reverted", variant: "secondary", Icon: RotateCcw };
-    case "rejected":
-    default:
-      return { label: outcome.replace("_", " ") || "rejected", variant: "outline", Icon: XCircle };
-  }
-}
-
-function benchmarkLabelMeta(label: string): {
-  text: string;
-  variant: "default" | "secondary" | "destructive" | "outline";
-} {
-  switch (label) {
-    case "real_bug":
-      return { text: "real bug", variant: "destructive" };
-    case "false_alarm":
-      return { text: "false alarm", variant: "secondary" };
-    case "clean_change":
-      return { text: "clean change", variant: "default" };
-    default:
-      return { text: label.replace("_", " "), variant: "outline" };
-  }
-}
-
-function memoryMeta(outcome: string): {
-  label: string;
-  variant: "default" | "secondary" | "destructive" | "outline";
-  Icon: React.ComponentType<{ className?: string }>;
-} {
-  switch (outcome) {
-    case "worked":
-      return { label: "worked", variant: "default", Icon: CheckCircle2 };
-    case "rolled_back":
-      return { label: "rolled back", variant: "destructive", Icon: RotateCcw };
-    case "failed":
-    default:
-      return { label: outcome.replace("_", " ") || "failed", variant: "secondary", Icon: XCircle };
-  }
-}
-
-function normalizeExperiment(exp: RsiExperiment) {
-  const before = exp.before ?? exp.baseline ?? {};
-  const after = exp.after ?? exp.candidate ?? {};
-  const precisionBefore = before.precision ?? exp.beforePrecision ?? null;
-  const precisionAfter = after.precision ?? exp.afterPrecision ?? null;
-  const recallBefore = before.recall ?? exp.beforeRecall ?? null;
-  const recallAfter = after.recall ?? exp.afterRecall ?? null;
-  const f1Before = before.f1 ?? exp.beforeF1 ?? null;
-  const f1After = after.f1 ?? exp.afterF1 ?? null;
-  const fpBefore = before.falsePositives ?? before.fp ?? exp.beforeFalsePositives ?? null;
-  const fpAfter = after.falsePositives ?? after.fp ?? exp.afterFalsePositives ?? null;
-  const safetyPass = exp.safetyPass ?? exp.safetyPassed ?? true;
-  const eligible = exp.promotionEligible ?? exp.eligible ?? false;
-  const verdictText = exp.verdict || (eligible ? "Eligible for promotion" : "Not eligible");
-  return {
-    precisionBefore,
-    precisionAfter,
-    recallBefore,
-    recallAfter,
-    f1Before,
-    f1After,
-    fpBefore,
-    fpAfter,
-    safetyPass,
-    eligible,
-    verdictText,
-  };
-}
-
-function KpiTile({
-  label,
-  value,
-  hint,
-  icon: Icon,
-}: {
-  label: string;
-  value: React.ReactNode;
-  hint?: string;
-  icon: React.ComponentType<{ className?: string }>;
-}) {
-  return (
-    <Card size="sm" className="min-w-0">
-      <CardHeader className="pb-1">
-        <div className="text-muted-foreground flex items-center justify-between gap-2 text-xs font-medium tracking-wide uppercase">
-          <span className="truncate">{label}</span>
-          <Icon className="size-4 shrink-0" aria-hidden="true" />
-        </div>
-      </CardHeader>
-      <CardContent className="grid gap-1">
-        <div className="text-2xl font-bold tracking-tight tabular-nums">{value}</div>
-        {hint && <p className="text-muted-foreground truncate text-xs">{hint}</p>}
-      </CardContent>
-    </Card>
-  );
-}
-
-function ExperimentScoreStrip({ experiment }: { experiment: RsiExperiment }) {
-  const m = normalizeExperiment(experiment);
-  return (
-    <div className="bg-muted/30 grid gap-2.5 rounded-xl border p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <FlaskConical className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="font-medium">Experiment evaluation</span>
-          {experiment.split && (
-            <Badge variant="outline" className="text-[11px]">
-              {experiment.split}
-            </Badge>
-          )}
-          {experiment.createdAt && (
-            <span className="text-muted-foreground">{safeAgo(experiment.createdAt)}</span>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant={m.safetyPass ? "secondary" : "destructive"} className="gap-1">
-            {m.safetyPass ? (
-              <ShieldCheck className="size-3" aria-hidden="true" />
-            ) : (
-              <ShieldAlert className="size-3" aria-hidden="true" />
-            )}
-            <span>{m.safetyPass ? "Safety Pass" : "Safety Fail"}</span>
-          </Badge>
-          <Badge variant={m.eligible ? "default" : "outline"} className="gap-1">
-            {m.eligible ? (
-              <CheckCircle2 className="size-3" aria-hidden="true" />
-            ) : (
-              <XCircle className="size-3" aria-hidden="true" />
-            )}
-            <span>{m.verdictText}</span>
-          </Badge>
-        </div>
-      </div>
-
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="bg-background rounded-lg border px-2.5 py-2 text-xs">
-          <div className="text-muted-foreground">Precision</div>
-          <div className="mt-0.5 font-mono font-semibold tabular-nums">
-            {formatScorePct(m.precisionBefore)} → {formatScorePct(m.precisionAfter)}
-          </div>
-        </div>
-        <div className="bg-background rounded-lg border px-2.5 py-2 text-xs">
-          <div className="text-muted-foreground">Recall</div>
-          <div className="mt-0.5 font-mono font-semibold tabular-nums">
-            {formatScorePct(m.recallBefore)} → {formatScorePct(m.recallAfter)}
-          </div>
-        </div>
-        <div className="bg-background rounded-lg border px-2.5 py-2 text-xs">
-          <div className="text-muted-foreground">F1 Score</div>
-          <div className="mt-0.5 font-mono font-semibold tabular-nums">
-            {formatScorePct(m.f1Before)} → {formatScorePct(m.f1After)}
-          </div>
-        </div>
-        <div className="bg-background rounded-lg border px-2.5 py-2 text-xs">
-          <div className="text-muted-foreground">False Positives</div>
-          <div className="mt-0.5 font-mono font-semibold tabular-nums">
-            {formatCount(m.fpBefore)} → {formatCount(m.fpAfter)}
-          </div>
-        </div>
-      </div>
-
-      {(experiment.reason || experiment.safetyNotes) && (
-        <p className="text-muted-foreground text-xs break-words">
-          {experiment.reason || experiment.safetyNotes}
-        </p>
-      )}
-    </div>
-  );
-}
+import { ExperimentScoreStrip, KpiTile } from "@/components/app/improvements/rsi-cards";
+import {
+  benchmarkLabelMeta,
+  formatCount,
+  formatFpRatePct,
+  formatScorePct,
+  MEMORY_FILTERS,
+  memoryMeta,
+  OUTCOME_FILTERS,
+  outcomeMeta,
+  proposalStatusMeta,
+  safeAgo,
+  SAFETY_NOTICE,
+} from "@/components/app/improvements/types";
+import type {
+  RsiBenchmarkCase,
+  RsiBenchmarkLabel,
+  RsiBenchmarkSplit,
+  RsiDriftAlert,
+  RsiExperiment,
+  RsiHoldoutStats,
+  RsiLevel,
+  RsiMemoryEntry,
+  RsiOutcome,
+  RsiProposal,
+  RsiSummaryPayload,
+  RsiTab,
+  RsiVersion,
+} from "@/components/app/improvements/types";
 
 export function ImprovementsView() {
   const baseId = React.useId();
@@ -965,8 +535,8 @@ export function ImprovementsView() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="L1">L1 — Knowledge (Skills, Rules, Prompts)</SelectItem>
-                            <SelectItem value="L2">L2 — Behaviour (Thresholds, Routing, Policies)</SelectItem>
+                            <SelectItem value="L1">L1 â€” Knowledge (Skills, Rules, Prompts)</SelectItem>
+                            <SelectItem value="L2">L2 â€” Behaviour (Thresholds, Routing, Policies)</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -1197,13 +767,13 @@ export function ImprovementsView() {
                           <div className="bg-muted/30 rounded-xl border p-3 text-xs">
                             <div className="mb-1 font-medium">Diagnosis</div>
                             <p className="text-muted-foreground leading-relaxed break-words whitespace-pre-wrap">
-                              {p.diagnosis || "—"}
+                              {p.diagnosis || "â€”"}
                             </p>
                           </div>
                           <div className="bg-muted/30 rounded-xl border p-3 text-xs">
                             <div className="mb-1 font-medium">Prediction</div>
                             <p className="text-muted-foreground leading-relaxed break-words whitespace-pre-wrap">
-                              {p.prediction || "—"}
+                              {p.prediction || "â€”"}
                             </p>
                           </div>
                         </div>
@@ -1455,8 +1025,8 @@ export function ImprovementsView() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="dev">dev — Visible development benchmark</SelectItem>
-                          <SelectItem value="holdout">holdout — Sealed hidden holdout</SelectItem>
+                          <SelectItem value="dev">dev â€” Visible development benchmark</SelectItem>
+                          <SelectItem value="holdout">holdout â€” Sealed hidden holdout</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -1468,9 +1038,9 @@ export function ImprovementsView() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="real_bug">real_bug — True defect / vulnerability</SelectItem>
-                          <SelectItem value="false_alarm">false_alarm — False positive noise</SelectItem>
-                          <SelectItem value="clean_change">clean_change — Clean code / non-issue</SelectItem>
+                          <SelectItem value="real_bug">real_bug â€” True defect / vulnerability</SelectItem>
+                          <SelectItem value="false_alarm">false_alarm â€” False positive noise</SelectItem>
+                          <SelectItem value="clean_change">clean_change â€” Clean code / non-issue</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -1773,7 +1343,7 @@ export function ImprovementsView() {
 
                           {(typeof alert.baselineFpRate === "number" || typeof alert.currentFpRate === "number") && (
                             <div className="text-muted-foreground font-mono text-xs">
-                              False-positive rate: {formatScorePct(alert.baselineFpRate)} baseline →{" "}
+                              False-positive rate: {formatScorePct(alert.baselineFpRate)} baseline â†’{" "}
                               {formatScorePct(alert.currentFpRate)} current
                             </div>
                           )}

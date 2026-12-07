@@ -6,6 +6,40 @@
 
 ---
 
+## Repo restructuring on `revamp` branch, 2026-12-06 (Gemini 4 Hydrogen, main session)
+
+- **What:** Created and checked out branch `revamp` from `development` (preserving existing uncommitted work in `AI_HANDOFF.md`, `engine/src/brain/backends.ts`, and `web/src/views/UsageView.tsx`) and restructured the largest monoliths and flat component folders without changing runtime behavior or API contracts:
+  - **Backend route modularization (`engine/src/server/`):** Extracted three cohesive route modules from `engine/src/server/server.ts` (2,782 lines -> 1,158 lines) following the existing `handle*Route` pattern:
+    - `engine/src/server/plugins-routes.ts` (`handlePluginsRoute`): `/api/plugins*`, `/api/n8n/*`, `/api/composio/*`, `/api/mcp-hub/*`, `/api/repo-library/*`, `/api/notebooklm/*`, `/api/knowledge-providers/*`, `/api/team*`.
+    - `engine/src/server/reo-routes.ts` (`handleReoRoute`): `/api/reo/*` (agents, missions, custom creations, learning, memory, automation, checkpoints, traces, benchmarks, skill-proposals).
+    - `engine/src/server/qa-routes.ts` (`handleQaRoute`): `/api/qa/*`, `/api/qe/*`, `/api/defects*`, `/api/steps*`, `/api/followups*`, `/api/tasks*`, `/api/reports*`, `/api/export`, `/api/restore-points*`, `/api/notes/hygiene`, `/api/notes/lessons`, `/api/advisor`, `/api/skills*`.
+  - **Frontend component grouping (`web/src/components/app/`):** Grouped 36 flat components into domain subfolders (`chat/`, `settings/`, `prs/`, `qa/`) alongside existing `quality/`, and updated all `@/components/app/*` and relative imports across `web/src/`. Updated the 3 moved paths in `engine/test/web-safety.test.ts`.
+  - **Monolithic view decomposition (`web/src/views/`):** Extracted types, constants, helpers, and subcomponents from the largest views:
+    - `web/src/components/app/live-pages/types.ts` + `web/src/components/app/live-pages/action-item-card.tsx` (`ActionItemCard`) extracted from `web/src/views/LivePagesView.tsx`.
+    - `web/src/components/app/improvements/types.ts` + `web/src/components/app/improvements/rsi-cards.tsx` (`KpiTile`, `ExperimentScoreStrip`) extracted from `web/src/views/ImprovementsView.tsx`.
+    - `web/src/components/app/plugins/types.ts` (`COMPOSIO_APPS`, `MCP_PRESETS`, plugin/MCP/knowledge interfaces) extracted from `web/src/views/PluginsView.tsx`.
+- **Checks:**
+  - `npx tsc -p engine --noEmit`: exit 0.
+  - `npm run web:build` (`tsc -b && vite build`): exit 0 (2,664 modules transformed).
+  - `cargo check --manifest-path src-tauri/Cargo.toml` (`CARGO_BUILD_JOBS=1`): exit 0.
+  - `git diff --check`: exit 0.
+  - `npm test`: 1,016 run, 1,013 pass, 1 skipped, 2 fail (`quality-hardening.test.ts` test 10 pre-existing network opt-in failure; `web-safety.test.ts` failed on the 3 moved paths, which was then updated and re-run cleanly: `node --experimental-strip-types --test engine/test/web-safety.test.ts` 4/4 pass).
+- **Not verified:** Live desktop window / browser UI interaction after the restructure.
+- **Commit:** Not committed (per owner rule).
+
+## Antigravity usage not shown on the Usage page, 2026-12-06 (Claude Haiku 5.5, main session)
+
+- **Symptom:** the Usage page's "Subscription usage" section showed no Antigravity card. Claude's card was also stale (last reading 2026-11-30).
+- **Cause found:** `data/usage-limits.json` still held Antigravity windows from 2026-11-30, and all of them had passed their reset. `web/src/views/UsageView.tsx` showed only providers with windows, so with the CLI read failing nothing appeared, and the provider dropdown only listed providers with REO calls. Separately, `findAgy` in `engine/src/brain/backends.ts` looked only in `%LOCALAPPDATA%\agy\bin`, but `agy.exe` on this PC is in `%USERPROFILE%\agy\bin`, so a desktop app with a stale PATH could not find it.
+- **Verified working on this PC:** `agy -p /usage --output-format json` (run from PowerShell, not Git Bash) returns the usage groups; `readCliLimits("antigravity-cli")` and `limitsReport` return 4 Antigravity windows (scratch copy of data, not the real data file).
+- **What changed:**
+  - `engine/src/brain/backends.ts` `findAgy`: also checks `<home>\agy\bin`.
+  - `web/src/views/UsageView.tsx`: new `PLAN_CLIS` constant; the Plan section and the provider dropdown keep `claude-cli` and `antigravity-cli` even when they have no windows, so the note (reason) shows.
+- **Checks:** `npx tsc -p engine --noEmit` exit 0; `npx tsc -b --noEmit` in `web/` no output; `node --experimental-strip-types --test engine/test/usage.test.ts engine/test/brain-cli.test.ts` 22 of 22; a direct check of `findAgy` with a fake home folder found the file; `npm test` 1016 run, 1014 pass, 1 fail: `quality-hardening` test 10 (network opt-in), the known failure already in this file. `git diff --check` clean.
+- **Not verified:** the running desktop window (the card after a refresh). `src-tauri/bundle-stage/` is a git-ignored copy of the engine from 2026-11-29 that the desktop app runs; it differs in `cli-limits.ts` (1970 reset handling). It is rebuilt by the build, not edited here.
+- **Open question for the owner:** if "T3 Code" means the T3 Code app (`%APPDATA%\t3code-v2`), it is a separate product outside this repo and is not changed here. Also worth checking: did the desktop app's engine start before the Antigravity install (PATH stale)? Restarting it should show whether the card appears.
+- **Commit:** not committed.
+
 ## Docs updated to show the research report, 2026-11-30 (Claude Haiku 5.5, main session)
 
 - **What:** Added a Research and Architecture section to README.md (at-a-glance table, jump-to-section table, link to the report); a report row in the README docs table; a Start Here section in docs/README.md; a pointer at the top of ARCHITECTURE.md and STATUS.md; a short docs/research/README.md index; an at-a-glance box and a numbered contents list at the top of docs/research/SPIL-REO-research-architecture.md. Documentation only; no code changed.

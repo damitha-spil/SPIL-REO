@@ -1,4 +1,4 @@
-import { RestorePoints } from "@/components/app/restore-points";
+import { RestorePoints } from "@/components/app/qa/restore-points";
 import * as React from "react";
 import {
   Activity,
@@ -274,7 +274,7 @@ export function HarnessView() {
     );
     setRunningId(null);
     if (res.ok) {
-      toast.success(`Harness run finished · Gate: ${res.data.verdict || "PASS"} (${res.data.defectsCount ?? 0} defects)`);
+      toast.success(`Harness run finished Â· Gate: ${res.data.verdict || "PASS"} (${res.data.defectsCount ?? 0} defects)`);
       loadAll();
     } else toast.error(res.error || res.data?.error || "Failed to run trigger");
   }
@@ -299,7 +299,7 @@ export function HarnessView() {
     });
     setEvalBusy(false);
     if (res.ok) {
-      toast.success(`Benchmark finished · Winner: ${res.data.benchmark?.winner || "complete"}`);
+      toast.success(`Benchmark finished Â· Winner: ${res.data.benchmark?.winner || "complete"}`);
       loadAll();
     } else {
       toast.error(res.error || res.data?.error || "Benchmark failed");
@@ -537,7 +537,7 @@ export function HarnessView() {
                       <span className="text-sm font-medium">{r.name}</span>
                       <Badge variant="outline" className="font-mono text-[11px]">
                         {r.trigger}
-                        {r.schedule ? ` · ${r.schedule}` : ""}
+                        {r.schedule ? ` Â· ${r.schedule}` : ""}
                       </Badge>
                       {verdictBadge(r.lastVerdict)}
                     </div>
@@ -611,7 +611,7 @@ export function HarnessView() {
                       <CardTitle className="font-mono text-xs">{tr.missionId}</CardTitle>
                       {verdictBadge(tr.verdict)}
                       <Badge variant="outline" className="font-mono text-[10px]">
-                        {tr.spanCount} spans · {tr.totalDurationMs} ms
+                        {tr.spanCount} spans Â· {tr.totalDurationMs} ms
                       </Badge>
                     </div>
                     <span className="text-muted-foreground font-mono text-[10px]">trace:{tr.traceId.slice(0, 12)}</span>
@@ -795,7 +795,7 @@ export function HarnessView() {
                         {p.status}
                       </Badge>
                       <Badge variant="outline" className="font-mono text-[10px]">
-                        {p.targetName} · {p.occurrences}x
+                        {p.targetName} Â· {p.occurrences}x
                       </Badge>
                       <CardTitle className="text-sm">{p.title}</CardTitle>
                     </div>

@@ -13,14 +13,14 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { CountUp } from "@/components/app/motion";
 import { DataTable, SortHeader } from "@/components/app/data-table";
-import { ProofPanel } from "@/components/app/proof-panel";
+import { ProofPanel } from "@/components/app/qa/proof-panel";
 import type { Evidence } from "@/lib/repos";
 import { EmptyState, Page, PageHeader, StatCard, Tile } from "@/components/app/page";
 import { ExportButtons } from "@/components/app/export-buttons";
 import { apiGet, apiPost } from "@/lib/api";
 import { toast } from "sonner";
-import { FetchedReport } from "@/components/app/report-view";
-import { SavedSteps } from "@/components/app/saved-steps";
+import { FetchedReport } from "@/components/app/qa/report-view";
+import { SavedSteps } from "@/components/app/qa/saved-steps";
 import { useMediaQuery } from "@/lib/hooks";
 
 interface Scorecard {
@@ -154,7 +154,7 @@ function RunDetailPanel({ id, onClose, onSaved }: { id: string; onClose?: () => 
                 </Tile>
                 <Tile label="Defects"><CountUp value={detail.scorecard.defectsCount} /></Tile>
                 <Tile label="Cases P0 / P1 / P2">
-                  <span className="text-lg">{detail.scorecard.totalCases} · {detail.scorecard.p0Count}/{detail.scorecard.p1Count}/{detail.scorecard.p2Count}</span>
+                  <span className="text-lg">{detail.scorecard.totalCases} Â· {detail.scorecard.p0Count}/{detail.scorecard.p1Count}/{detail.scorecard.p2Count}</span>
                 </Tile>
                 <Tile label="Release gate">
                   <Badge variant={gateVariant(detail.scorecard.releaseGate)}>{detail.scorecard.releaseGate}</Badge>
@@ -212,7 +212,7 @@ function RunDetailPanel({ id, onClose, onSaved }: { id: string; onClose?: () => 
                       <div key={i} className="rounded-2xl border p-3 text-xs">
                         <div className="font-medium break-words">{String(d.title ?? d.message ?? d.step ?? `Defect ${i + 1}`)}</div>
                         <div className="text-muted-foreground mt-1 break-words">
-                          {[d.journeyId, d.step, d.severity].filter(Boolean).join(" · ")}
+                          {[d.journeyId, d.step, d.severity].filter(Boolean).join(" Â· ")}
                         </div>
                       </div>
                     ))}

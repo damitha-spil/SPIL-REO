@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppearance } from "@/lib/appearance";
-import { FailureInsight } from "@/components/app/failure-insight";
+import { FailureInsight } from "@/components/app/qa/failure-insight";
 import { fullQaPictureUrl } from "@/lib/full-qa";
 import type { FqAction, FqFailure, FqPhase, FqView } from "@/lib/full-qa";
 import { cn } from "@/lib/utils";

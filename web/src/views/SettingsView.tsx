@@ -5,14 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { AppearanceSettings } from "@/components/app/appearance-settings";
-import { DiffSettings } from "@/components/app/diff-settings";
-import { ProvidersSettings } from "@/components/app/providers-settings";
-import { SourceControlSettings } from "@/components/app/source-control-settings";
-import { SystemHealth } from "@/components/app/system-health";
-import { KeyboardSettings } from "@/components/app/keyboard-settings";
-import { NotificationSettings } from "@/components/app/notification-settings";
-import { MemorySettings } from "@/components/app/memory-settings";
+import { AppearanceSettings } from "@/components/app/settings/appearance-settings";
+import { DiffSettings } from "@/components/app/settings/diff-settings";
+import { ProvidersSettings } from "@/components/app/settings/providers-settings";
+import { SourceControlSettings } from "@/components/app/settings/source-control-settings";
+import { SystemHealth } from "@/components/app/qa/system-health";
+import { KeyboardSettings } from "@/components/app/settings/keyboard-settings";
+import { NotificationSettings } from "@/components/app/settings/notification-settings";
+import { MemorySettings } from "@/components/app/settings/memory-settings";
 import type { SettingsTab } from "@/lib/settings-tabs";
 import type { ColorTheme, Radius } from "@/lib/themes";
 import { Page, PageHeader } from "@/components/app/page";
@@ -140,7 +140,7 @@ export function SettingsView({
                 <div className="min-w-0">
                   <CardTitle>Configured repositories</CardTitle>
                   <CardDescription>
-                    {sys ? `Vault notes: ${sys.vaultNotes} · Skills: ${sys.skillsCount} · Defects: ${sys.defectsCount}` : "Loading..."}
+                    {sys ? `Vault notes: ${sys.vaultNotes} Â· Skills: ${sys.skillsCount} Â· Defects: ${sys.defectsCount}` : "Loading..."}
                   </CardDescription>
                 </div>
                 <Button variant="outline" size="sm" onClick={rebuildIndex}>

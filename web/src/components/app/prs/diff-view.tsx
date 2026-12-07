@@ -6,7 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { apiGet } from "@/lib/api";
 import { isTestFile, useViewedMarks, viewedMark } from "@/lib/diff-review";
-import { DiffFileTree } from "@/components/app/diff-tree";
+import { DiffFileTree } from "@/components/app/prs/diff-tree";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -24,7 +24,7 @@ const LINE_CAP = 2000;
 export function Counts({ additions, deletions }: { additions: number | null; deletions: number | null }) {
   return (
     <span className="shrink-0 font-mono text-xs tabular-nums">
-      <span className="diff-add-text">+{additions ?? "—"}</span> <span className="diff-del-text">-{deletions ?? "—"}</span>
+      <span className="diff-add-text">+{additions ?? "â€”"}</span> <span className="diff-del-text">-{deletions ?? "â€”"}</span>
     </span>
   );
 }

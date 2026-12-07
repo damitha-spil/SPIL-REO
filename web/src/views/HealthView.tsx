@@ -1,6 +1,6 @@
 import { Page, PageHeader } from "@/components/app/page";
-import { SystemHealth } from "@/components/app/system-health";
-import { ToolSetupPanel } from "@/components/app/tool-setup";
+import { SystemHealth } from "@/components/app/qa/system-health";
+import { ToolSetupPanel } from "@/components/app/settings/tool-setup";
 
 export function HealthView() {
   return (
