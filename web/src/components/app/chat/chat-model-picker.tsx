@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Check, Search, Star } from "lucide-react";
-import { ProviderIcon } from "@/components/app/add-provider-dialog";
+import { ProviderIcon } from "@/components/app/settings/add-provider-dialog";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";

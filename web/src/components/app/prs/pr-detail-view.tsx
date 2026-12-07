@@ -23,8 +23,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { PrChangesPanel, type PrDiffReply } from "@/components/app/pr-changes-panel";
-import { ChecksBadge, ConflictBadge, openExternal, ReviewBadge, StateIcon } from "@/components/app/pull-list";
+import { PrChangesPanel, type PrDiffReply } from "@/components/app/prs/pr-changes-panel";
+import { ChecksBadge, ConflictBadge, openExternal, ReviewBadge, StateIcon } from "@/components/app/prs/pull-list";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -53,7 +53,7 @@ interface AiExplainState {
   error?: string;
 }
 
-const when = (v: string | null) => (v && !Number.isNaN(Date.parse(v)) ? new Date(v).toLocaleString() : "—");
+const when = (v: string | null) => (v && !Number.isNaN(Date.parse(v)) ? new Date(v).toLocaleString() : "â€”");
 
 export function PrDetailView({
   pull: seedPull,
@@ -258,7 +258,7 @@ export function PrDetailView({
               <span>{p.author}</span>
               <span className="inline-flex items-center gap-1 font-mono">
                 <GitBranch className="size-3" aria-hidden="true" />
-                {p.sourceBranch} → {p.targetBranch}
+                {p.sourceBranch} â†’ {p.targetBranch}
               </span>
               <span>created {ago(p.createdAt)}</span>
               {detail.data?.pull.lastUpdate && <span>updated {ago(detail.data.pull.lastUpdate)}</span>}
@@ -305,11 +305,11 @@ export function PrDetailView({
             {detail.data?.conflict.state === "conflicts" ? " (!)" : ""}
           </TabsTrigger>
           <TabsTrigger value="issues">
-            Issues ({analysis.loading ? "…" : totalIssues})
-            {analysis.data?.report.status === "partial" ? " · partial" : ""}
+            Issues ({analysis.loading ? "â€¦" : totalIssues})
+            {analysis.data?.report.status === "partial" ? " Â· partial" : ""}
           </TabsTrigger>
           <TabsTrigger value="changes">
-            Changes ({diffState.data ? (diffState.data.totalFiles ?? diffState.data.files.length) : "…"})
+            Changes ({diffState.data ? (diffState.data.totalFiles ?? diffState.data.files.length) : "â€¦"})
           </TabsTrigger>
         </TabsList>
 
@@ -388,7 +388,7 @@ export function PrDetailView({
               {aiExplain.result && (
                 <div className="bg-muted/30 grid gap-2 rounded-xl border p-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary">AI · Advisory only</Badge>
+                    <Badge variant="secondary">AI Â· Advisory only</Badge>
                     <span className="text-muted-foreground font-mono text-[11px]">Model: {aiExplain.result.model}</span>
                   </div>
                   <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{aiExplain.result.text}</p>
@@ -457,13 +457,13 @@ export function PrDetailView({
                   <dl className="divide-y text-xs">
                     {[
                       ["State", p.draft && p.state === "open" ? "open (draft)" : p.state],
-                      ["Author", p.author || "—"],
+                      ["Author", p.author || "â€”"],
                       ["Source", p.sourceBranch],
                       ["Target", p.targetBranch],
                       ["Created", when(p.createdAt)],
                       ["Last update", when(detail.data?.pull.lastUpdate ?? p.updatedAt)],
                       ["Host", p.host],
-                      ["Labels", p.labels.join(", ") || "—"],
+                      ["Labels", p.labels.join(", ") || "â€”"],
                     ].map(([k, v]) => (
                       <div key={k} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-2 py-2">
                         <dt className="text-muted-foreground">{k}</dt>
@@ -527,7 +527,7 @@ export function PrDetailView({
                               <div className="min-w-0 flex-1">
                                 <p className="font-medium break-words">{w.title}</p>
                                 <p className="text-muted-foreground">
-                                  #{w.id} · {w.type} · {w.state}
+                                  #{w.id} Â· {w.type} Â· {w.state}
                                 </p>
                               </div>
                               {wUrl && (
@@ -567,7 +567,7 @@ export function PrDetailView({
                     <p className="text-sm">{detail.data.conflict.note}</p>
                     <p className="text-muted-foreground">
                       Host reported: <code className="font-mono">{detail.data.conflict.hostValue || "(missing)"}</code>
-                      {detail.data.conflict.computedAt ? ` · at ${when(detail.data.conflict.computedAt)}` : ""}
+                      {detail.data.conflict.computedAt ? ` Â· at ${when(detail.data.conflict.computedAt)}` : ""}
                     </p>
                     <div className="border-t pt-2.5">
                       <p className="mb-1.5 font-medium">Conflicting files (host)</p>
@@ -650,11 +650,11 @@ export function PrDetailView({
                         {overlap.data.matches.map((m) => (
                           <li key={m.number} className="py-1.5">
                             <p className="font-medium">
-                              #{m.number} · {m.title}
+                              #{m.number} Â· {m.title}
                             </p>
                             <p className="text-muted-foreground font-mono text-[11px] break-all">
                               Shared ({m.sharedFiles.length}): {m.sharedFiles.slice(0, 5).join(", ")}
-                              {m.sharedFiles.length > 5 ? "…" : ""}
+                              {m.sharedFiles.length > 5 ? "â€¦" : ""}
                             </p>
                           </li>
                         ))}
@@ -780,7 +780,7 @@ export function PrDetailView({
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="font-medium text-foreground">
                     {analysis.data.report.status === "partial"
-                      ? "Partial offline check — not every changed file or line was read."
+                      ? "Partial offline check â€” not every changed file or line was read."
                       : "Complete offline check of changed added lines and file signals."}
                   </p>
                   {analysis.data.report.partialReasons.length > 0 && (

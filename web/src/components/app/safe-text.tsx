@@ -6,7 +6,7 @@ import * as React from "react";
 import { Check, Copy, TriangleAlert, X, Info, Sparkles } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
-import { Marked } from "@/components/app/chat-find";
+import { Marked } from "@/components/app/chat/chat-find";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";

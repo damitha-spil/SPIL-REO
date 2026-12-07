@@ -159,6 +159,9 @@ export function findAgy(o: DiscoveryOptions = {}): Launcher | null {
   const dirs = pathVar.split(delimiter).filter((d) => d.length > 0);
   const localApp = env.LOCALAPPDATA ?? join(o.home ?? env.USERPROFILE ?? env.HOME ?? homedir(), "AppData", "Local");
   dirs.push(join(localApp, "agy", "bin"));
+  // The installer also puts it in the user's home folder (%USERPROFILE%\agy\bin). Checked when PATH is stale,
+  // as it is in an app started before the install.
+  dirs.push(join(o.home ?? env.USERPROFILE ?? env.HOME ?? homedir(), "agy", "bin"));
   for (const d of dirs) for (const n of names) {
     const p = join(d, n);
     if (existsSync(p)) return { command: p, prefixArgs: [] };

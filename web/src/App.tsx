@@ -69,7 +69,7 @@ import {
 } from "@/components/ui/sidebar";
 import { BrandAvatar } from "@/components/app/brand";
 import { NotificationsPopover } from "@/components/app/notifications";
-import { ConfirmSendDialog } from "@/components/app/confirm-send";
+import { ConfirmSendDialog } from "@/components/app/chat/confirm-send";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -79,7 +79,7 @@ import { useEngineStatus } from "@/lib/connection";
 import { SHORTCUTS, keysFor, label as keyLabel, useOverrides, useShortcut } from "@/lib/keybindings";
 import { SETTINGS_TABS, type SettingsTab } from "@/lib/settings-tabs";
 import { useAppearance } from "@/lib/appearance";
-import { SettingsMenu } from "@/components/app/settings-menu";
+import { SettingsMenu } from "@/components/app/settings/settings-menu";
 import { COLOR_THEMES, readRadius, readTheme, writeRadius, writeTheme, type ColorTheme, type Radius } from "@/lib/themes";
 import { ScrollArea } from "@/components/ui/scroll-area";
 const ActivityView = React.lazy(() => import("@/views/ActivityView").then((m) => ({ default: m.ActivityView })));
@@ -103,7 +103,7 @@ const CodeQualityView = React.lazy(() => import("@/views/CodeQualityView").then(
 const ReposView = React.lazy(() => import("@/views/ReposView").then((m) => ({ default: m.ReposView })));
 const RepoLibraryView = React.lazy(() => import("@/views/RepoLibraryView").then((m) => ({ default: m.RepoLibraryView })));
 const HealthView = React.lazy(() => import("@/views/HealthView").then((m) => ({ default: m.HealthView })));
-const FirstRunSetup = React.lazy(() => import("@/components/app/tool-setup").then((m) => ({ default: m.FirstRunSetup })));
+const FirstRunSetup = React.lazy(() => import("@/components/app/settings/tool-setup").then((m) => ({ default: m.FirstRunSetup })));
 const WorkItemsView = React.lazy(() => import("@/views/WorkItemsView").then((m) => ({ default: m.WorkItemsView })));
 const SchedulesView = React.lazy(() => import("@/views/SchedulesView").then((m) => ({ default: m.SchedulesView })));
 const SettingsView = React.lazy(() => import("@/views/SettingsView").then((m) => ({ default: m.SettingsView })));

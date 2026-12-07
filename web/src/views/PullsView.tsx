@@ -25,8 +25,8 @@ import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EmptyState, Page, PageHeader, TableSkeleton } from "@/components/app/page";
-import { PrDetailView } from "@/components/app/pr-detail-view";
-import { PullList, SourceErrors } from "@/components/app/pull-list";
+import { PrDetailView } from "@/components/app/prs/pr-detail-view";
+import { PullList, SourceErrors } from "@/components/app/prs/pull-list";
 import { apiGet } from "@/lib/api";
 import {
   BUILT_IN,

@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState, Page, PageHeader } from "@/components/app/page";
-import { ApprovalCardView, CreatedLinks } from "@/components/app/chat-extras";
+import { ApprovalCardView, CreatedLinks } from "@/components/app/chat/chat-extras";
 import { apiGet, apiPost } from "@/lib/api";
 import { MAX_MISSIONS_RUNNING } from "@/lib/missions";
 import type { MissionInfo } from "@/lib/missions";
@@ -61,8 +61,8 @@ export function MissionsView({ onOpenChat, onOpenView }: { onOpenChat: (id: stri
               </div>
             </div>
             <p className="text-muted-foreground text-xs">
-              Started {new Date(m.startedAt).toLocaleTimeString()} · {m.steps.length} step{m.steps.length === 1 ? "" : "s"}
-              {m.steps.length > 0 && ` · last: ${m.steps[m.steps.length - 1]!.label}`}
+              Started {new Date(m.startedAt).toLocaleTimeString()} Â· {m.steps.length} step{m.steps.length === 1 ? "" : "s"}
+              {m.steps.length > 0 && ` Â· last: ${m.steps[m.steps.length - 1]!.label}`}
             </p>
             {m.summary && m.status !== "running" && <p className="text-muted-foreground text-xs break-words">{m.summary}</p>}
             <CreatedLinks items={m.created} onOpenView={onOpenView} />

@@ -32,8 +32,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { FullQaCard } from "@/components/app/full-qa-card";
-import { QaLabPanel } from "@/components/app/qa-lab-panel";
+import { FullQaCard } from "@/components/app/chat/full-qa-card";
+import { QaLabPanel } from "@/components/app/qa/qa-lab-panel";
 import { Page, PageHeader, ResultView } from "@/components/app/page";
 import { apiDelete, apiGet, apiPost, streamNdjson } from "@/lib/api";
 import { confirmedPost, confirmedStream } from "@/lib/confirmed-post";
@@ -417,7 +417,7 @@ export function QaLabView({ onFullQa }: { onFullQa?: (prompt: string) => void } 
         value: s.value || "",
       })),
     );
-    toast.success("Loaded autonomous steps into the Suite Builder — click Save Suite to persist.");
+    toast.success("Loaded autonomous steps into the Suite Builder â€” click Save Suite to persist.");
   }
 
   async function run(title: string, fn: () => Promise<{ ok: boolean; data: unknown; error?: string }>) {
@@ -461,7 +461,7 @@ export function QaLabView({ onFullQa }: { onFullQa?: (prompt: string) => void } 
         actions={
           <Badge variant={busy ? "secondary" : "outline"} className="gap-1.5 font-mono text-xs">
             {busy ? <Loader2 className="size-3 animate-spin" /> : <FlaskConical className="size-3" />}
-            {busy ? "Running check…" : "Localhost & Read-Only Safe"}
+            {busy ? "Running checkâ€¦" : "Localhost & Read-Only Safe"}
           </Badge>
         }
       />
@@ -684,7 +684,7 @@ export function QaLabView({ onFullQa }: { onFullQa?: (prompt: string) => void } 
                           <SelectContent>
                             {fullQaRuns.map((fr) => (
                               <SelectItem key={fr.runId} value={fr.runId}>
-                                {fr.app} · {fr.verdict} ({fr.runId})
+                                {fr.app} Â· {fr.verdict} ({fr.runId})
                               </SelectItem>
                             ))}
                           </SelectContent>

@@ -29,6 +29,8 @@ import { cn } from "@/lib/utils";
 
 type Tab = "cost" | "tokens" | "limits";
 const ALL = "all";
+// The plan CLIs whose plan card is always shown, with the reason when their limits could not be read.
+const PLAN_CLIS = ["claude-cli", "antigravity-cli"];
 
 function Segmented<T extends string>({
   label,
@@ -463,13 +465,18 @@ export function UsageView() {
   React.useEffect(() => {
     let cancelled = false;
     apiGet<Limits>(reload > 0 ? "/api/usage/limits?refresh=1" : "/api/usage/limits").then((r) => {
-      if (!cancelled && r.ok && Array.isArray(r.data.providers)) setPlans(r.data);
+      if (!cancelled && r.ok && Array.isArray(r.data.providers)) {
+        setPlans(r.data);
+        // The two plan CLIs stay listed even when their read failed, so the reason can be shown.
+        const listed = r.data.providers.filter((p) => p.windows.length > 0 || PLAN_CLIS.includes(p.id));
+        setKnown((k) => ({ ...k, ...Object.fromEntries(listed.map((p) => [p.id, p.label])) }));
+      }
     });
     return () => {
       cancelled = true;
     };
   }, [reload]);
-  const withPlanData = plans && { ...plans, providers: plans.providers.filter((p) => p.windows.length > 0 && (selected === ALL || p.id === selected)) };
+  const withPlanData = plans && { ...plans, providers: plans.providers.filter((p) => (p.windows.length > 0 || PLAN_CLIS.includes(p.id)) && (selected === ALL || p.id === selected)) };
 
   // A result for another range or tab must not be shown under the new heading.
   const current = result?.key === key ? result : null;

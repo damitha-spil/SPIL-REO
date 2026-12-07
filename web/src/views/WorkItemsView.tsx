@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EmptyState, Page, PageHeader, TableSkeleton } from "@/components/app/page";
-import { openExternal } from "@/components/app/pull-list";
+import { openExternal } from "@/components/app/prs/pull-list";
 import { apiGet } from "@/lib/api";
 import { ago, safeUrl } from "@/lib/pulls";
 import { isWorkItemsReply, selectWorkItems, type Via, type WorkItemsReply } from "@/lib/workitems";
@@ -143,9 +143,9 @@ export function WorkItemsView() {
                         <Badge variant="secondary">{w.state}</Badge>
                       </span>
                       <span className="text-muted-foreground mt-0.5 block text-xs break-words">
-                        #{w.id} · {w.repoId} · {w.assignedTo || "unassigned"}
-                        {w.pulls.length > 0 && ` · pull request ${w.pulls.map((p) => `#${p}`).join(", ")}`}
-                        {w.via.includes("assigned") && " · assigned to me"}
+                        #{w.id} Â· {w.repoId} Â· {w.assignedTo || "unassigned"}
+                        {w.pulls.length > 0 && ` Â· pull request ${w.pulls.map((p) => `#${p}`).join(", ")}`}
+                        {w.via.includes("assigned") && " Â· assigned to me"}
                       </span>
                     </span>
                     <span className="text-muted-foreground shrink-0 text-xs">{w.changedDate ? ago(w.changedDate) : ""}</span>

@@ -3,7 +3,7 @@ import * as React from "react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FetchedReport } from "@/components/app/report-view";
+import { FetchedReport } from "@/components/app/qa/report-view";
 
 export function DailyDigest() {
   const [date, setDate] = React.useState(() => new Date().toISOString().slice(0, 10));

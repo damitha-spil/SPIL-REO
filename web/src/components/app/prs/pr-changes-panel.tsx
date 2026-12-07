@@ -15,8 +15,8 @@ import {
   Search,
 } from "lucide-react";
 import { toast } from "sonner";
-import { DiffFileTree } from "@/components/app/diff-tree";
-import { Counts } from "@/components/app/diff-view";
+import { DiffFileTree } from "@/components/app/prs/diff-tree";
+import { Counts } from "@/components/app/prs/diff-view";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -393,7 +393,7 @@ export function PrChangesPanel({
             >
               <span className="truncate font-mono">{a.area}</span>
               <span className="text-muted-foreground shrink-0 tabular-nums">
-                {a.files}f · +{a.additions}/-{a.deletions}
+                {a.files}f Â· +{a.additions}/-{a.deletions}
               </span>
             </button>
           ))}
@@ -448,7 +448,7 @@ export function PrChangesPanel({
                 onClick={() => setFileSort((s) => (s === "risk" ? "path" : "risk"))}
                 className="text-muted-foreground hover:bg-muted rounded-lg border px-2 py-0.5 text-[11px]"
               >
-                {fileSort === "risk" ? "Risk order" : "A–Z"}
+                {fileSort === "risk" ? "Risk order" : "Aâ€“Z"}
               </button>
               <button
                 type="button"

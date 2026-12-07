@@ -1,4 +1,4 @@
-import * as React from "react";
+﻿import * as React from "react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -27,190 +27,22 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/api";
 import { confirmedPost } from "@/lib/confirmed-post";
-import { McpAccess } from "@/components/app/mcp-access";
-
-interface PluginConfig {
-  id: string;
-  name: string;
-  category: string;
-  description: string;
-  enabled: boolean;
-  status: string;
-  endpoint?: string;
-}
-
-interface TeamMember {
-  id: string;
-  name: string;
-  role: string;
-  gitAlias: string;
-  teamsWebhookOrId: string;
-}
-
-interface N8nStatus {
-  enabled: boolean;
-  endpoint: string;
-  keySource: "env" | "stored" | null;
-  canStore: boolean;
-}
-
-interface N8nWorkflow {
-  id: string;
-  name: string;
-  active: boolean;
-  updatedAt: string;
-  tags: string[];
-  webhookPaths: string[];
-}
-
-interface N8nExecution {
-  id: string;
-  workflowId: string;
-  status: string;
-  startedAt: string;
-  stoppedAt: string;
-  mode: string;
-}
-
-interface ComposioStatus {
-  enabled: boolean;
-  endpoint: string;
-  keySource: "env" | "stored" | null;
-  canStore: boolean;
-}
-
-interface ComposioConnection {
-  id: string;
-  appName: string;
-  status: string;
-}
-
-interface ComposioAction {
-  name: string;
-  appName: string;
-  displayName: string;
-  description: string;
-}
-
-interface ExternalMcpServer {
-  id: string;
-  name: string;
-  transport: "stdio" | "http" | "sse";
-  command?: string;
-  args?: string[];
-  url?: string;
-  enabled: boolean;
-  discoveredTools: Array<{ name: string; description: string; access?: "read" | "write" }>;
-  hasAuth?: boolean;
-  lastConnectedAt?: string;
-  lastError?: string;
-}
-
-interface NotebookLmStatus {
-  enabled: boolean;
-  endpoint: string;
-  keySource: "env" | "stored" | null;
-  canStore: boolean;
-}
-
-interface LibrarySnapshotItem {
-  id: string;
-  repoId: string;
-  branch: string;
-  fileCount: number;
-  symbolCount: number;
-  docCount: number;
-}
-
-interface CommunityKnowledgeProvider {
-  id: string;
-  name: string;
-  tagline: string;
-  kind: "notebook" | "rag" | "wiki" | "vault" | "bundle" | "custom";
-  description: string;
-  bestFor: string;
-  defaultEndpoint: string;
-  docsHint: string;
-  authHeader: "bearer" | "x-api-key" | "none";
-  envVar: string;
-  requiresWorkspaceId?: boolean;
-  workspaceLabel?: string;
-  supportsRemoteSync: boolean;
-  builtin: boolean;
-  enabled: boolean;
-  endpoint: string;
-  workspaceId: string;
-  keySource: "env" | "stored" | null;
-  canStore: boolean;
-  configured: boolean;
-}
-
-const COMPOSIO_APPS = [
-  { id: "jira", label: "Jira" },
-  { id: "linear", label: "Linear" },
-  { id: "slack", label: "Slack" },
-  { id: "github", label: "GitHub" },
-  { id: "notion", label: "Notion" },
-] as const;
-
-const MCP_PRESETS = [
-  {
-    id: "github",
-    label: "GitHub MCP",
-    transport: "stdio" as const,
-    commandOrUrl: "npx.cmd",
-    args: "-y @modelcontextprotocol/server-github",
-  },
-  {
-    id: "playwright",
-    label: "Playwright MCP",
-    transport: "stdio" as const,
-    commandOrUrl: "npx.cmd",
-    args: "-y @playwright/mcp@latest",
-  },
-  {
-    id: "filesystem",
-    label: "Filesystem MCP",
-    transport: "stdio" as const,
-    commandOrUrl: "npx.cmd",
-    args: "-y @modelcontextprotocol/server-filesystem .",
-  },
-  {
-    id: "postgres",
-    label: "Postgres MCP",
-    transport: "stdio" as const,
-    commandOrUrl: "npx.cmd",
-    args: "-y @modelcontextprotocol/server-postgres",
-  },
-  {
-    id: "context7",
-    label: "Context7 Docs MCP",
-    transport: "stdio" as const,
-    commandOrUrl: "npx.cmd",
-    args: "-y @upstash/context7-mcp",
-  },
-  {
-    id: "repomix",
-    label: "Repomix MCP",
-    transport: "stdio" as const,
-    commandOrUrl: "npx.cmd",
-    args: "-y repomix --mcp",
-  },
-  {
-    id: "memory",
-    label: "Memory Graph MCP",
-    transport: "stdio" as const,
-    commandOrUrl: "npx.cmd",
-    args: "-y @modelcontextprotocol/server-memory",
-  },
-  {
-    id: "seq-thinking",
-    label: "Sequential Thinking",
-    transport: "stdio" as const,
-    commandOrUrl: "npx.cmd",
-    args: "-y @modelcontextprotocol/server-sequential-thinking",
-  },
-];
+import { McpAccess } from "@/components/app/settings/mcp-access";
+import { COMPOSIO_APPS, MCP_PRESETS } from "@/components/app/plugins/types";
+import type {
+  CommunityKnowledgeProvider,
+  ComposioAction,
+  ComposioConnection,
+  ComposioStatus,
+  ExternalMcpServer,
+  LibrarySnapshotItem,
+  N8nExecution,
+  N8nStatus,
+  N8nWorkflow,
+  NotebookLmStatus,
+  PluginConfig,
+  TeamMember,
+} from "@/components/app/plugins/types";
 
 export function PluginsView() {
   const [activeTab, setActiveTab] = React.useState("plugins");
@@ -753,7 +585,7 @@ export function PluginsView() {
                   <div>
                     <div className="text-sm font-medium">External MCP Hub</div>
                     <div className="text-muted-foreground text-xs">
-                      {mcpServers.length} server(s) · {totalDiscoveredMcpTools} tools
+                      {mcpServers.length} server(s) Ã‚Â· {totalDiscoveredMcpTools} tools
                     </div>
                   </div>
                 </div>
@@ -787,7 +619,7 @@ export function PluginsView() {
                   <div>
                     <div className="text-sm font-medium">NotebookLM &amp; Knowledge Hub</div>
                     <div className="text-muted-foreground text-xs">
-                      {kpList.length} community connectors · {nlmSnapshots.length} snapshot(s)
+                      {kpList.length} community connectors Ã‚Â· {nlmSnapshots.length} snapshot(s)
                     </div>
                   </div>
                 </div>
@@ -1338,7 +1170,7 @@ export function PluginsView() {
               <CardContent className="space-y-1.5">
                 {n8nExecutions.map((ex) => (
                   <div key={ex.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs">
-                    <span className="font-mono">#{ex.id} · workflow {ex.workflowId}</span>
+                    <span className="font-mono">#{ex.id} Ã‚Â· workflow {ex.workflowId}</span>
                     <div className="flex items-center gap-2">
                       <Badge variant={ex.status === "error" ? "destructive" : ex.status === "success" ? "default" : "secondary"}>
                         {ex.status}
@@ -1363,7 +1195,7 @@ export function PluginsView() {
                     Community AI Notebooks, Local RAG &amp; Repo Knowledge Providers
                   </CardTitle>
                   <CardDescription>
-                    Even if you haven&apos;t tried these tools yet: REO pre-catalogs popular community platforms like Google NotebookLM, Open Notebook, AnythingLLM, Dify, RAGFlow, Obsidian Local REST, Outline Wiki, and Repomix — plus lets you link any custom HTTP webhook.
+                    Even if you haven&apos;t tried these tools yet: REO pre-catalogs popular community platforms like Google NotebookLM, Open Notebook, AnythingLLM, Dify, RAGFlow, Obsidian Local REST, Outline Wiki, and Repomix Ã¢â‚¬â€ plus lets you link any custom HTTP webhook.
                   </CardDescription>
                 </div>
               </div>
@@ -1378,7 +1210,7 @@ export function PluginsView() {
                   <SelectContent>
                     {nlmSnapshots.map((s) => (
                       <SelectItem key={s.id} value={s.id}>
-                        {s.repoId}@{s.branch} ({s.fileCount} files · {s.symbolCount} symbols)
+                        {s.repoId}@{s.branch} ({s.fileCount} files Ã‚Â· {s.symbolCount} symbols)
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -1694,8 +1526,8 @@ export function PluginsView() {
                       <TableRow key={m.id}>
                         <TableCell className="font-medium">{m.name}</TableCell>
                         <TableCell>{m.role}</TableCell>
-                        <TableCell><code>{m.gitAlias || "—"}</code></TableCell>
-                        <TableCell className="max-w-48 truncate">{m.teamsWebhookOrId || "—"}</TableCell>
+                        <TableCell><code>{m.gitAlias || "Ã¢â‚¬â€"}</code></TableCell>
+                        <TableCell className="max-w-48 truncate">{m.teamsWebhookOrId || "Ã¢â‚¬â€"}</TableCell>
                         <TableCell>
                           <Button
                             type="button"

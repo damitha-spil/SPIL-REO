@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { AddProviderDialog, officialSignInLabel, ProviderIcon, type ProviderSummary } from "@/components/app/add-provider-dialog";
+import { AddProviderDialog, officialSignInLabel, ProviderIcon, type ProviderSummary } from "@/components/app/settings/add-provider-dialog";
 import { ModelPicker, type ModelChoice } from "@/components/app/model-picker";
 import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/api";
 import { ago } from "@/lib/pulls";
@@ -48,11 +48,11 @@ const statusText = (p: Provider) =>
     ? "Disabled"
     : p.inUse
       ? p.kind === "cli"
-        ? "Authenticated · In use"
+        ? "Authenticated Â· In use"
         : "In use"
       : p.available
         ? p.kind === "cli"
-          ? "Authenticated · Subscription"
+          ? "Authenticated Â· Subscription"
           : "Ready"
         : p.kind === "cli"
           ? "Sign in required"
@@ -204,7 +204,7 @@ export function ProvidersSettings({ onChanged }: { onChanged: () => void }) {
     setTesting(true);
     const r = await apiPost<{ ok: boolean; backend?: string; model?: string; ms?: number; error?: string }>("/api/brain/test", {});
     setTesting(false);
-    if (r.data?.ok) toast.success(`Model test passed (${r.data.backend}${r.data.model ? ` · ${r.data.model}` : ""}, ${r.data.ms}ms)`);
+    if (r.data?.ok) toast.success(`Model test passed (${r.data.backend}${r.data.model ? ` Â· ${r.data.model}` : ""}, ${r.data.ms}ms)`);
     else toast.error(r.data?.error || r.error || "Model test failed.");
   }
 

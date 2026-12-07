@@ -35,26 +35,26 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { AssistantAvatar, BrandAvatar } from "@/components/app/brand";
-import { FullQaCard } from "@/components/app/full-qa-card";
+import { FullQaCard } from "@/components/app/chat/full-qa-card";
 import { applyFullQaEvent, emptyView, viewFromResult } from "@/lib/full-qa";
 import type { FqResult, FqView } from "@/lib/full-qa";
 
-const ReoBot3D = React.lazy(() => import("@/components/app/reo-bot-3d"));
+const ReoBot3D = React.lazy(() => import("@/components/app/chat/reo-bot-3d"));
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ChatList, chatTitle, type ChatSummary } from "@/components/app/chat-list";
-import { ExecutionChain } from "@/components/app/execution-chain";
-import { FindBar, Marked } from "@/components/app/chat-find";
+import { ChatList, chatTitle, type ChatSummary } from "@/components/app/chat/chat-list";
+import { ExecutionChain } from "@/components/app/chat/execution-chain";
+import { FindBar, Marked } from "@/components/app/chat/chat-find";
 import { SafeText } from "@/components/app/safe-text";
-import { SavedPrompts } from "@/components/app/saved-prompts";
+import { SavedPrompts } from "@/components/app/chat/saved-prompts";
 import { ErrorBoundary } from "@/components/app/error-boundary";
 import { HISTORY_NOTE, MAX_FILES_PER_MESSAGE, MAX_MESSAGE_CHARS, MAX_UPLOAD_BYTES, chatMarkdown, formatBytes, legacyAttachments, recallable } from "@/lib/chat";
 import type { AttachmentInfo } from "@/lib/chat";
-import { AttachmentViewer, FileCard } from "@/components/app/attachments";
-import type { CardFile } from "@/components/app/attachments";
-import { ApprovalCardView, CreatedLinks, MissionCard } from "@/components/app/chat-extras";
+import { AttachmentViewer, FileCard } from "@/components/app/chat/attachments";
+import type { CardFile } from "@/components/app/chat/attachments";
+import { ApprovalCardView, CreatedLinks, MissionCard } from "@/components/app/chat/chat-extras";
 import { upsertById } from "@/lib/missions";
 import type { ApprovalInfo, CreatedInfo, MissionInfo } from "@/lib/missions";
 import { useShortcut } from "@/lib/keybindings";
@@ -65,13 +65,13 @@ import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { ChatModelPicker } from "@/components/app/chat-model-picker";
-import { AgentSwarm, type SwarmState } from "@/components/app/agent-swarm";
+import { ChatModelPicker } from "@/components/app/chat/chat-model-picker";
+import { AgentSwarm, type SwarmState } from "@/components/app/chat/agent-swarm";
 import { isSwarmMission } from "@/lib/chat-route";
 import { cn } from "@/lib/utils";
 import { useAppearance } from "@/lib/appearance";
-import { ClarifyChoices, RepeatSuggestion, SkillPicker, SlowNotice, TodoPanel } from "@/components/app/composer-extras";
-import type { Activity, Clarify, PickedSkill, Todo } from "@/components/app/composer-extras";
+import { ClarifyChoices, RepeatSuggestion, SkillPicker, SlowNotice, TodoPanel } from "@/components/app/chat/composer-extras";
+import type { Activity, Clarify, PickedSkill, Todo } from "@/components/app/chat/composer-extras";
 import { OnboardingChecklist } from "@/components/app/onboarding";
 import { AnswerDocument } from "@/components/app/export-buttons";
 import { meter } from "@/lib/context-meter";
@@ -79,7 +79,7 @@ import { kindOfName, triage } from "@/lib/preview";
 import { friendlyStep } from "@/lib/step-labels";
 import { BASIC_COMMANDS, SLASH_MENU, isRunnerCommand, slashName } from "@/lib/slash";
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut, apiUpload, streamNdjson } from "@/lib/api";
-import { ActionCard } from "@/components/app/action-card";
+import { ActionCard } from "@/components/app/chat/action-card";
 import { asCard } from "@/lib/chat-card";
 import type { ChatCard } from "@/lib/chat-card";
 import { CANCELLED, confirmedStream } from "@/lib/confirmed-post";
@@ -502,7 +502,7 @@ export function WorkspaceView({
         const res = await apiPost<{ ok: boolean; item?: { id?: string; name: string } }>("/api/reo/create", { kind, description });
         setBusy(false);
         const msg = res.ok
-          ? `Created ${kind}: **${res.data.item?.name || ""}** (${res.data.item?.id || "ready"}) — tagged **Created by REO** in the Agents view.`
+          ? `Created ${kind}: **${res.data.item?.name || ""}** (${res.data.item?.id || "ready"}) â€” tagged **Created by REO** in the Agents view.`
           : `Could not create ${kind}: ${res.error || "failed"}`;
         setMessages((prev) => [...prev.slice(0, -1), { role: "assistant", text: msg, error: !res.ok }]);
         apiGet<{ agents: AgentLite[] }>("/api/reo/agents").then((r) => {
@@ -988,19 +988,19 @@ export function WorkspaceView({
                     animate={{ opacity: [0.3, 1, 0.3] }}
                     transition={{ duration: 1.1, repeat: Infinity, delay: 0 }}
                   >
-                    ·
+                    Â·
                   </motion.span>
                   <motion.span
                     animate={{ opacity: [0.3, 1, 0.3] }}
                     transition={{ duration: 1.1, repeat: Infinity, delay: 0.2 }}
                   >
-                    ·
+                    Â·
                   </motion.span>
                   <motion.span
                     animate={{ opacity: [0.3, 1, 0.3] }}
                     transition={{ duration: 1.1, repeat: Infinity, delay: 0.4 }}
                   >
-                    ·
+                    Â·
                   </motion.span>
                 </span>
                 <span className="bg-card/95 border-border absolute -right-1.5 bottom-0.5 size-2 rounded-full border" />
@@ -1135,7 +1135,7 @@ export function WorkspaceView({
         )}
         {activeMissionId && (
           <div className="mb-1.5 flex items-center justify-between gap-2 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-xs">
-            <span>Swarm running — messages steer the swarm (<code>stop</code>, <code>skip &lt;agent&gt;</code>, <code>@agent</code>) or ask a question concurrently.</span>
+            <span>Swarm running â€” messages steer the swarm (<code>stop</code>, <code>skip &lt;agent&gt;</code>, <code>@agent</code>) or ask a question concurrently.</span>
           </div>
         )}
         <Textarea
@@ -1287,7 +1287,7 @@ export function WorkspaceView({
             {planSteps.map((st) => (
               <div key={st.id} className="flex items-center justify-between gap-2 text-xs">
                 <span className="min-w-0 truncate">
-                  <span className="text-muted-foreground uppercase">{st.agent}</span> · {st.title}
+                  <span className="text-muted-foreground uppercase">{st.agent}</span> Â· {st.title}
                 </span>
                 <Badge variant={statusVariant(st.status)}>{st.status}</Badge>
               </div>
@@ -1303,7 +1303,7 @@ export function WorkspaceView({
               <CardHeader className="px-4">
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle className="min-w-0 truncate text-xs">
-                    {tl.agent.toUpperCase()} · {tl.tool}
+                    {tl.agent.toUpperCase()} Â· {tl.tool}
                   </CardTitle>
                   <Badge variant={statusVariant(tl.status)}>{tl.status}</Badge>
                 </div>
